@@ -1,3 +1,21 @@
+> [!WARNING]
+> **WORK IN PROGRESS — NOT READY FOR PRODUCTION USE.**
+>
+> This repository is under active development and is not yet complete.
+> It is provided for development and reference purposes only. **Do not use
+> it in production or rely on it for actual workloads.**
+>
+> [!NOTE]
+> **EVOLVED FROM [agent-playbook](https://github.com/lhp0630/agent-playbook)**
+>
+> `rcopilot` is the successor to `agent-playbook`, evolving from its
+> initial exploration into a redesigned architecture and a new direction
+> for building agent applications.
+>
+> The architecture has diverged substantially: data and configurations are
+> not directly compatible, and the legacy architecture should not be treated
+> as a blueprint for this project.
+
 
 
 ## Overview
