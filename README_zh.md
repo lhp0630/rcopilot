@@ -85,47 +85,29 @@ AGUIAdapter 将 Agent 执行过程转换为 AG-UI 事件，并通过 SSE 输出�
 
 ```mermaid
 flowchart TB
-    subgraph FE["Frontend · React"]
-        UI["Application UI<br/>Sidebar · Chat · Workspace · Files"]
-        CK["CopilotKit React SDK<br/>Hooks · Agent State · Tool Interaction"]
-        UI <--> CK
+    subgraph FE["React Frontend"]
+        SDK["CopilotKit React SDK"]
     end
 
-    subgraph BE["Backend · FastAPI"]
-        API["CopilotKit Protocol Adapter<br/>POST /copilotkit"]
+    subgraph BE["Pydantic AI Backend"]
+        COPILOT["CopilotKit Runtime<br/>Routing · A2UI"]
+        CHAT["AgentChat"]
+        AGUI["AG-UI Adapter"]
 
-        INFO["GET /copilotkit/info<br/>Agent Metadata"]
-        RUN["agent/run<br/>Start / Continue"]
-        CONNECT["agent/connect<br/>History Snapshot / Follow Runs"]
-        STOP["agent/stop<br/>Cancel Running Task"]
-
-        API --> INFO
-        API --> RUN
-        API --> CONNECT
-        API --> STOP
-
-        CHAT["AgentChat<br/>Execution Orchestration<br/>Run · Connect · Stop"]
-        AGUI["AGUIAdapter<br/>Protocol Translation<br/>AG-UI Events · SSE"]
-
-        RUN --> CHAT
-        CONNECT --> CHAT
-        STOP --> CHAT
-        CHAT --> AGUI
-    end
-
-    subgraph AGENT["Agent Layer · Pydantic AI"]
-        AGENT_CORE["Pydantic AI Agent"]
+        CORE["Pydantic AI Agent"]
         MODEL["LLM Models"]
         TOOLS["Agent Tools"]
         DEPS["Dependencies & Business Logic"]
 
-        AGENT_CORE --> MODEL
-        AGENT_CORE --> TOOLS
-        AGENT_CORE --> DEPS
+        COPILOT --> CHAT
+        CHAT --> AGUI
+        AGUI <-->|"AG-UI Protocol · Events"| CORE
+        CORE --> MODEL
+        CORE --> TOOLS
+        CORE --> DEPS
     end
 
-    CK <-->|"HTTP · JSON · SSE"| API
-    AGUI <--> AGENT_CORE
+    FE <-->|CopilotKit Runtime API| BE
 ```
 
 职责与边界：
