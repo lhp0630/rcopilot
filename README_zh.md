@@ -15,7 +15,7 @@
 
 [English](README.md)
 
-## Overview
+## 项目概览
 
 RubiksCopilot（`rcopilot`）是一个以 Agent 为核心的应用项目，旨在将 AI 对话、
 智能体、个人工作空间与资料管理整合到统一的工作环境中。
@@ -25,7 +25,7 @@ Agent 不仅能够通过对话理解和处理任务，还可以借助 Workspace 
 
 项目目前仍处于积极开发阶段，具体功能和实现细节可能继续调整。
 
-## Features
+## 功能特性
 
 项目围绕以下能力展开，具体可用程度以当前代码实现为准：
 
@@ -35,13 +35,13 @@ Agent 不仅能够通过对话理解和处理任务，还可以借助 Workspace 
 - **脚本与代码执行**：通过隔离的 Sandbox 环境运行命令、脚本和代码。
 - **资料与文件管理**：集中管理用户资料、Subagent Specs、个性化配置和会话产物。
 
-## Architecture
+## 架构设计
 
 RubiksCopilot 的架构分为应用视图、技术视图和脚本执行视图。
 应用视图介绍主要组成部分及其关系；技术视图说明前后端与 Agent 层如何协作；
 脚本执行视图进一步展开 Agent 使用 Workspace 执行技能脚本的过程。
 
-### Application Overview
+### 应用架构
 
 应用由对话、智能体、用户工作空间和资料库组成，并依赖 S3 Storage 与 OpenSandbox 提供持久化存储和隔离执行能力。
 
@@ -75,7 +75,7 @@ flowchart TB
     STORAGE -->|"挂载用户目录"| SANDBOX
 ```
 
-### Technical Architecture
+### 技术架构
 
 前端基于 React 和 CopilotKit React SDK 构建，负责应用界面、Agent 状态和工具交互。
 后端基于 FastAPI，提供 CopilotKit 协议适配，并通过 Pydantic AI 执行 Agent 任务。
@@ -85,23 +85,23 @@ AGUIAdapter 将 Agent 执行过程转换为 AG-UI 事件，并通过 SSE 输出�
 
 ```mermaid
 flowchart TB
-    subgraph FE["React Frontend"]
+    subgraph FE["React 前端"]
         SDK["CopilotKit React SDK"]
     end
 
-    subgraph BE["Pydantic AI Backend"]
-        COPILOT["CopilotKit Runtime<br/>Routing · A2UI"]
+    subgraph BE["Pydantic AI 后端"]
+        COPILOT["CopilotKit Runtime<br/>路由 · A2UI"]
         CHAT["AgentChat"]
         AGUI["AG-UI Adapter"]
 
         CORE["Pydantic AI Agent"]
         MODEL["LLM Models"]
         TOOLS["Agent Tools"]
-        DEPS["Dependencies & Business Logic"]
+        DEPS["依赖与业务逻辑"]
 
         COPILOT --> CHAT
         CHAT --> AGUI
-        AGUI <-->|"AG-UI Protocol · Events"| CORE
+        AGUI <-->|"AG-UI 协议 · 事件"| CORE
         CORE --> MODEL
         CORE --> TOOLS
         CORE --> DEPS
@@ -110,14 +110,14 @@ flowchart TB
     FE <-->|CopilotKit Runtime API| BE
 ```
 
-职责与边界：
+各组件的职责与边界如下：
 
 - **CopilotKit Protocol Adapter**：处理 CopilotKit HTTP 接口、请求解析、协议分发与兼容性。
 - **AgentChat**：负责 Agent 执行编排、Run / Connect / Stop，以及运行和流的生命周期管理。
 - **AGUIAdapter**：将 Agent 执行过程转换为 AG-UI 事件，并通过 SSE 输出。
 - **Pydantic AI**：负责 Agent 定义、模型调用、工具执行、依赖注入与业务逻辑。
 
-### Skill Script Execution
+### Skill Script 执行流程
 
 Agent 通过 Shell Capability 使用 `run_command` Tool 执行命令。
 该工具调用 `ctx.workspace.run()`，由 Workspace Backend 将命令提交给底层执行环境。
@@ -136,23 +136,23 @@ flowchart TD
     B --> C
     C --> D
     D --> E
-    E -->|"Command Execution"| F
+    E -->|"命令执行"| F
 ```
 
-## Getting Started
+## 快速开始
 
 本项目目前仍在开发中，尚未提供稳定的安装与启动流程。请先阅读项目架构和配置说明，
 并留意仓库后续更新；在项目提供经过验证的启动步骤之前，不建议将其用于实际工作负载。
 
-## Guides
+## 使用指南
 
-### Create Custom Subagents
+### 创建自定义 Subagents
 
 Subagent Spec 是用于定义专用智能体的 Markdown 文件，采用 YAML Frontmatter 描述基本信息，
 并在正文中编写该智能体的行为指令。其组织形式与
 [Claude Code Subagents](https://code.claude.com/docs/en/sub-agents) 相似。
 
-#### Quickstart: Create Your First Subagent
+#### 快速入门：创建第一个 Subagent
 
 在用户资料目录下创建 `/agents/code-improver.md`，并根据任务需求修改名称、
 描述和正文指令。例如：
@@ -175,14 +175,14 @@ description: 分析代码并提出可读性、性能和最佳实践方面的改�
 - `description`：说明 Subagent 的职责，以及适合调用它的场景。
 - Markdown 正文：定义 Subagent 的角色、工作流程和输出要求。
 
-### Workspace & Files
+### Workspace 与文件管理
 
 Workspace 为 Agent 提供访问用户文件和执行任务的统一入口。
 
 用户目录由 S3 Storage 持久化保存，其中可以包含 Subagent Specs、会话生成的文件和个性化配置。
 执行任务时，Sandbox 可以挂载该用户目录，以便在隔离环境中读取输入文件并保存执行产物。
 
-## Configuration
+## 配置说明
 
 ### Workspace Storage
 
@@ -203,7 +203,7 @@ Workspace Storage 使用 URL Scheme 描述存储位置及可选的访问凭据�
 
 具体支持的协议、认证方式和配置项以项目实际实现为准。
 
-## Development
+## 开发说明
 
 项目仍在积极开发中。当前架构和接口可能发生变化，欢迎通过 Issue 讨论问题、
 提出建议或跟踪开发进展。
